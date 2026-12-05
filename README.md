@@ -6,6 +6,12 @@ project's onboarding instructions from a committed Git export. It replays
 trusted steps in order, stops at the first blocker, and writes an auditable
 report with the tested commit, environment and steps that did not run.
 
+## Watch the 26-second demo
+
+[![ColdStart demo: a clean run fails before the config step is documented and passes afterward](demo/coldstart-demo-cover.png)](https://raw.githubusercontent.com/3more102/coldstart/main/demo/coldstart-demo.mp4)
+
+[Watch or download the MP4](https://raw.githubusercontent.com/3more102/coldstart/main/demo/coldstart-demo.mp4). The video uses real runs from commit `0140175` on the bundled example.
+
 ## Install locally
 From a clone of this repo, run:
 ```sh
