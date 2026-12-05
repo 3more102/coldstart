@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+.trial-home.*/
+demo/settings.local.json

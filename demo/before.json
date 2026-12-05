@@ -1,0 +1,1 @@
+{"ref":"HEAD","steps":[{"label":"Run the demo smoke check","argv":["python3","demo/smoke.py"],"timeout_s":15}]}

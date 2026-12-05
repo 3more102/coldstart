@@ -1,0 +1,1 @@
+{"ref":"HEAD","steps":[{"label":"Create the documented local config","argv":["python3","-c","from shutil import copyfile; copyfile('demo/settings.example.json', 'demo/settings.local.json')"],"timeout_s":15},{"label":"Run the demo smoke check","argv":["python3","demo/smoke.py"],"timeout_s":15}]}

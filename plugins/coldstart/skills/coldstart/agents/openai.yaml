@@ -1,0 +1,4 @@
+interface:
+  display_name: "ColdStart"
+  short_description: "Find the first setup step newcomers cannot reproduce"
+  default_prompt: "Use $coldstart to verify this repository’s quickstart from a clean export."
