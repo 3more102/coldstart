@@ -140,8 +140,12 @@ def run(repo, data, execute):
         archive = root / "source.tar"
         clean = root / "checkout"
         clean.mkdir()
+        # Git archive otherwise limits the export to the current subdirectory.
+        # --show-cdup gives a relative route to the root (empty for bare repos).
+        to_root = git(repo, ["rev-parse", "--show-cdup"], stdout=subprocess.PIPE,
+                      text=True, env=env).stdout.strip()
         with archive.open("wb") as output:
-            git(repo, ["archive", "--format=tar", revision], stdout=output, env=env)
+            git(repo / to_root, ["archive", "--format=tar", revision], stdout=output, env=env)
         if archive.stat().st_size > MAX_BYTES + 8 * 1024 * 1024:
             raise ValueError("Git archive exceeds the supported size")
         safe_export(archive, clean)

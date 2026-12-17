@@ -41,6 +41,41 @@ class CheckColdStart(unittest.TestCase):
         self.assertEqual(report["results"][0]["status"],"passed")
         self.assertEqual((self.repo/"example").read_text(),"dirty")
 
+    def test_cli_from_nested_checkout_replays_at_repository_root(self):
+        deep = self.repo / "documentation" / "guides"
+        deep.mkdir(parents=True)
+        marker = deep / "guide.txt"
+        marker.write_text("guide")
+        subprocess.run(["git", "-C", str(self.repo), "add", str(marker)], check=True)
+        subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=Test",
+                        "-c", "user.email=test@example.invalid", "commit", "-qm", "Guide"],
+                       check=True)
+        plan = self.repo / "plan.json"
+        plan.write_text(json.dumps({"ref": "HEAD", "steps": [step("Read project",
+            "from pathlib import Path; "
+            "assert Path('example').read_text() == 'committed'; "
+            "assert Path('documentation/guides/guide.txt').read_text() == 'guide'; "
+            "assert not Path('plan.json').exists()")]}))
+        for location in (self.repo, deep):
+            with self.subTest(location=location):
+                destination = location / "report"
+                result = subprocess.run([sys.executable, str(SCRIPT), str(location),
+                                         str(plan), str(destination), "--execute"],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads((destination / "coldstart.json").read_text())
+                self.assertEqual(report["results"][0]["status"], "passed")
+
+    def test_bare_repo_can_still_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bare = Path(directory) / "fixture.git"
+            subprocess.run(["git", "clone", "-q", "--bare", str(self.repo), str(bare)],
+                           check=True)
+            plan = {"ref": "HEAD", "steps": [step("Read fixture",
+                    "from pathlib import Path; assert Path('example').is_file()")]}
+            report = cold.run(bare, plan, True)
+            self.assertEqual(report["results"][0]["status"], "passed")
+
     def test_first_failure_stops_run(self):
         report = cold.run(self.repo, {"ref":"HEAD","steps":[step("Pass","pass"),
                      step("Fail","raise SystemExit(7)"),step("Never","pass")]}, True)
