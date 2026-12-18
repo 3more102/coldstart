@@ -167,6 +167,10 @@ def write_report(report, destination):
                   f"Not run after blocker: {len(report['planned_steps'])-len(steps)}"]
     else:
         lines += ["No commands executed. Review the JSON plan before running."]
+    remaining = report["planned_steps"][len(steps):]
+    if remaining:
+        lines += ["", "### Steps not run", ""]
+        lines += [f"{i}. {step['label']}" for i, step in enumerate(remaining, len(steps) + 1)]
     lines += ["", "The run uses a clean Git export, not a fresh OS or container.", ""]
     (destination / "coldstart.md").write_text("\n".join(lines), encoding="utf-8")
 
