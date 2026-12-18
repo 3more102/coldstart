@@ -44,7 +44,8 @@ def validate(data):
             raise ValueError("Invalid step label")
         argv = step["argv"]
         if (not isinstance(argv, list) or not 1 <= len(argv) <= 32 or
-                not all(label(v, 2048) for v in argv) or argv[0].startswith("-")):
+                not label(argv[0], 2048) or argv[0].startswith("-") or
+                not all(isinstance(v, str) and len(v) <= 2048 and v.isprintable() for v in argv[1:])):
             raise ValueError("Use a nonempty executable and an array of literal arguments")
         if type(step["timeout_s"]) is not int or not 1 <= step["timeout_s"] <= 180:
             raise ValueError("Timeout must be an integer between 1 and 180 seconds")
