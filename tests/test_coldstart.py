@@ -41,6 +41,12 @@ class CheckColdStart(unittest.TestCase):
         self.assertEqual(report["results"][0]["status"],"passed")
         self.assertEqual((self.repo/"example").read_text(),"dirty")
 
+    def test_replay_preserves_empty_and_spaces_only_arguments(self):
+        entry = step('Check literal arguments', "import sys; assert sys.argv[1:] == ['', '  ', ' a ']")
+        entry['argv'] += ['', '  ', ' a ']
+        report = cold.run(self.repo, {'ref': 'HEAD', 'steps': [entry]}, True)
+        self.assertEqual(report['results'][0]['status'], 'passed')
+
     def test_first_failure_stops_run(self):
         report = cold.run(self.repo, {"ref":"HEAD","steps":[step("Pass","pass"),
                      step("Fail","raise SystemExit(7)"),step("Never","pass")]}, True)
