@@ -52,6 +52,25 @@ class CheckColdStart(unittest.TestCase):
         self.assertEqual(cold.run(self.repo, plan, False)["results"],[])
         self.assertEqual(cold.run(self.repo, plan, True)["results"][0]["status"],"timeout")
 
+    def test_markdown_identifies_planned_but_unrun_steps(self):
+        plan = {"ref":"HEAD","steps":[step("Pass","pass"),step("Fail","raise SystemExit(7)"),
+                                      step("Verify output","pass"),step("Check examples","pass")]}
+        for execute in (False, True):
+            with self.subTest(execute=execute):
+                dest = self.repo / f"report-{execute}"
+                cold.write_report(cold.run(self.repo,plan,execute),dest)
+                markdown = (dest/"coldstart.md").read_text(encoding="utf-8")
+                self.assertIn("3. Verify output", markdown)
+                self.assertIn("4. Check examples", markdown)
+                self.assertNotIn("raise SystemExit", markdown)
+                if execute:
+                    self.assertIn("2. Fail: **failed** (exit 7)", markdown)
+                    self.assertIn("Not run after blocker: 2", markdown)
+                else:
+                    self.assertIn("1. Pass", markdown)
+                    self.assertIn("2. Fail", markdown)
+                    self.assertNotIn("**passed**", markdown)
+
     def test_parent_environment_not_inherited(self):
         with patch.dict(os.environ, {"PRIVATE_DEMO_TOKEN":"fixture-only"}):
             plan = {"ref":"HEAD","steps":[step("Environment",
